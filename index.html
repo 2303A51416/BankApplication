@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Banking Application 🏦</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f7fb;
+      margin: 0;
+      padding: 40px;
+      text-align: center;
+    }
+    h1 { margin-bottom: 20px; }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      display: inline-block;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      text-align: left;
+    }
+    input {
+      padding: 8px;
+      margin: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      padding: 8px 14px;
+      margin: 5px;
+      background-color: green;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { background-color: darkgreen; }
+    #log { margin-top: 20px; }
+    #logArea {
+      background: #eef;
+      padding: 10px;
+      border-radius: 5px;
+      width: 600px;
+      height: 200px;
+      overflow-y: auto;
+      font-family: monospace;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Banking Application 🏦</h1>
+
+  <div class="container">
+    <input type="text" id="username" placeholder="Enter user name">
+    <button onclick="registerUser()">Register User</button><br>
+    
+    <input type="number" id="amount" placeholder="Enter amount" value="100">
+    <button onclick="deposit()">Deposit</button>
+    <button onclick="withdraw()">Withdraw</button>
+    <button onclick="transfer()">Transfer</button>
+    <button onclick="loan()">Loan</button>
+    <button onclick="calculateInterest()">Calculate Interest</button>
+    <button onclick="undo()">Undo Last Action</button>
+    
+    <div id="log">
+      <h3>Logs:</h3>
+      <div id="logArea"></div>
+    </div>
+  </div>
+
+<script>
+let user = null;
+let balance = 1000;
+let lastAction = null;
+
+function log(msg) {
+  const logArea = document.getElementById("logArea");
+  logArea.innerText += msg + "\n";
+  logArea.scrollTop = logArea.scrollHeight; // auto-scroll
+}
+
+function getAmount() {
+  const value = document.getElementById("amount").value;
+  const amount = parseFloat(value);
+  if (isNaN(amount) || amount <= 0) {
+    log("⚠️ Please enter a valid amount.");
+    return null;
+  }
+  return amount;
+}
+
+function registerUser() {
+  const name = document.getElementById("username").value.trim();
+  if(name) {
+    user = name;
+    log(`User '${user}' registered as an observer.`);
+  } else {
+    log("⚠️ Please enter a user name.");
+  }
+}
+
+function deposit() {
+  if(!user) return log("⚠️ Register a user first.");
+  const amount = getAmount();
+  if(amount) {
+    balance += amount;
+    lastAction = {type: "deposit", amount};
+    log(`${user} notified: Deposited ${amount}, New Balance: ${balance}`);
+  }
+}
+
+function withdraw() {
+  if(!user) return log("⚠️ Register a user first.");
+  const amount = getAmount();
+  if(amount) {
+    if (amount > balance) return log("⚠️ Insufficient balance.");
+    balance -= amount;
+    lastAction = {type: "withdraw", amount};
+    log(`${user} notified: Withdrew ${amount}, New Balance: ${balance}`);
+  }
+}
+
+function transfer() {
+  if(!user) return log("⚠️ Register a user first.");
+  const amount = getAmount();
+  if(amount) {
+    if (amount > balance) return log("⚠️ Insufficient balance.");
+    balance -= amount;
+    lastAction = {type: "transfer", amount};
+    log(`${user} notified: Transferred ${amount}, New Balance: ${balance}`);
+  }
+}
+
+function loan() {
+  if(!user) return log("⚠️ Register a user first.");
+  const amount = getAmount();
+  if(amount) {
+    balance += amount;
+    lastAction = {type: "loan", amount};
+    log(`${user} notified: Loan taken ${amount}, New Balance: ${balance}`);
+  }
+}
+
+function calculateInterest() {
+  if(!user) return log("⚠️ Register a user first.");
+  const interest = (balance * 0.04).toFixed(2);
+  log(`Interest calculated: ${interest}`);
+}
+
+function undo() {
+  if(lastAction && user) {
+    if(lastAction.type === "deposit") {
+      balance -= lastAction.amount;
+    } else if(lastAction.type === "withdraw" || lastAction.type === "transfer") {
+      balance += lastAction.amount;
+    } else if(lastAction.type === "loan") {
+      balance -= lastAction.amount;
+    }
+    log("Last action undone. New Balance: " + balance);
+    lastAction = null;
+  } else {
+    log("⚠️ No action to undo.");
+  }
+}
+</script>
+
+</body>
+</html>
+
